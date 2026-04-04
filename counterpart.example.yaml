@@ -1,0 +1,44 @@
+# counterpart.yaml — fill this in and run `python -m counterpart.main`
+
+llm:
+  base_url: "https://api.openai.com/v1"   # or https://api.anthropic.com/v1, http://localhost:11434/v1
+  api_key: "sk-..."                        # your LLM API key
+  model: "gpt-4o"                          # or claude-3-5-sonnet-20241022, llama3, etc.
+
+github:
+  token: "ghp_..."                         # GitHub personal access token (read:repo scope)
+
+gmail:
+  credentials_file: "gmail_credentials.json"   # OAuth2 client credentials from Google Cloud Console
+  token_file: "gmail_token.json"               # auto-generated after first auth
+
+notion:
+  api_key: "secret_..."                    # Notion integration token
+  parent_page_id: "xxx...xxx"             # Notion page ID where project pages will be created
+
+schedule:
+  interval_hours: 6                        # how often to run ingestion (default: 6)
+
+projects:
+  - id: "auth-service"
+    name: "Auth Service"
+    description: "JWT-based authentication service for the platform. Handles login, refresh tokens, and user sessions."
+    github_repos:
+      - "myorg/auth-service"
+      - "myorg/auth-shared"
+    gmail_keywords:
+      - "auth service"
+      - "authentication"
+      - "JWT"
+    notion_page_id: ""    # leave blank — counterpart will create this page automatically
+
+  - id: "payments"
+    name: "Payments Integration"
+    description: "Stripe integration for subscription billing and one-time payments."
+    github_repos:
+      - "myorg/payments-service"
+    gmail_keywords:
+      - "payments"
+      - "stripe"
+      - "billing"
+    notion_page_id: ""

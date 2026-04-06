@@ -11,6 +11,7 @@ github:
 gmail:
   credentials_file: "gmail_credentials.json"   # OAuth2 client credentials from Google Cloud Console
   token_file: "gmail_token.json"               # auto-generated after first auth
+  initial_lookback_days: 7                      # days to import on first setup, then subsequent runs use 6-hour window
 
 notion:
   api_key: "secret_..."                    # Notion integration token

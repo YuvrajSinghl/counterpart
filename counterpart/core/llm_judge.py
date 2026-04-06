@@ -11,6 +11,7 @@ Works with OpenAI, Anthropic, Ollama, or any OpenAI-compatible endpoint.
 """
 import json
 import logging
+import re
 from typing import Optional
 
 from openai import OpenAI
@@ -35,17 +36,18 @@ Your job:
    - For Gmail signals: relevant only if the email clearly discusses this specific project's work, decisions, or blockers. Ignore generic company emails, HR, newsletters.
 
 2. If relevant, classify:
-   - context_type: "business" (decisions, priorities, stakeholder updates) | "engineering" (code, architecture, technical) | "blocker" (something blocking progress)
-   - status: "done" (completed work) | "in_progress" (ongoing work) | "blocked" (waiting on something)
+   - context_type: "business" (decisions, priorities, stakeholder updates)
+   - context_type: "engineering" (code, architecture, technical)
+   - context_type: "blocker" (something blocking progress)
+   - status: "done" (completed work)
+   - status: "in_progress" (ongoing work)
+   - status: "blocked" (waiting on something)
    - summary: rewrite as a clean single sentence (max 120 chars) that captures the key information. No jargon. Start with a verb.
 
-Respond ONLY with valid JSON, no markdown, no explanation:
-{{
-  "relevant": true | false,
-  "context_type": "business" | "engineering" | "blocker" | null,
-  "status": "done" | "in_progress" | "blocked" | null,
-  "summary": "clean summary string" | null
-}}"""
+Respond ONLY with valid JSON, no markdown, no explanation.
+Example:
+{{"relevant": true, "context_type": "business", "status": "in_progress", "summary": "Review the email and follow up with the product team."}}
+"""
 
 
 class LLMJudge:
@@ -77,7 +79,16 @@ class LLMJudge:
                 max_tokens=200,
             )
             raw = response.choices[0].message.content.strip()
-            result = json.loads(raw)
+
+            try:
+                result = json.loads(raw)
+            except json.JSONDecodeError:
+                extracted = re.search(r"\{.*\}", raw, re.S)
+                if extracted:
+                    raw = extracted.group(0)
+                    result = json.loads(raw)
+                else:
+                    raise
 
             signal.relevant = result.get("relevant", False)
 
@@ -92,7 +103,11 @@ class LLMJudge:
                     signal.summary = sm
 
         except json.JSONDecodeError as e:
-            logger.warning("LLM returned invalid JSON for signal '%s': %s", signal.raw_title, e)
+            logger.warning(
+                "LLM returned invalid JSON for signal '%s'. raw response: %s",
+                signal.raw_title,
+                raw[:1000] if isinstance(raw, str) else str(raw),
+            )
             signal.relevant = False
         except Exception as e:
             logger.error("LLM judge failed for signal '%s': %s", signal.raw_title, e)

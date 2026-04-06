@@ -176,19 +176,25 @@ class NotionWriter:
                     heading_block_id = block["id"]
                     break
 
+        position = None
         if not heading_block_id:
             logger.warning("Section heading not found: '%s' — appending to page end", heading)
             target_id = page_id
         else:
-            target_id = heading_block_id
+            target_id = page_id
+            position = {
+                "type": "after_block",
+                "after_block": {"id": heading_block_id},
+            }
 
         # Build bullet blocks for each signal
         new_blocks = [self._signal_to_block(s) for s in signals]
 
-        self.client.blocks.children.append(
-            block_id=target_id,
-            children=new_blocks,
-        )
+        kwargs = {"block_id": target_id, "children": new_blocks}
+        if position is not None:
+            kwargs["position"] = position
+
+        self.client.blocks.children.append(**kwargs)
 
     def _signal_to_block(self, signal: Signal) -> dict:
         ts = signal.timestamp.strftime("%Y-%m-%d %H:%M")

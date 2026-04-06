@@ -30,6 +30,7 @@ class IngestionEngine:
             credentials_file=config.gmail_credentials_file,
             token_file=config.gmail_token_file,
             lookback_hours=config.schedule_interval_hours,
+            initial_lookback_days=config.gmail_initial_lookback_days,
         )
         self.judge = LLMJudge(config.llm)
         self.notion = NotionWriter(

@@ -50,6 +50,7 @@ def load_config(path: str = "counterpart.yaml") -> AppConfig:
         github_token=os.getenv("COUNTERPART_GITHUB_TOKEN", github_raw.get("token", "")),
         gmail_credentials_file=gmail_raw.get("credentials_file", "gmail_credentials.json"),
         gmail_token_file=gmail_raw.get("token_file", "gmail_token.json"),
+        gmail_initial_lookback_days=gmail_raw.get("initial_lookback_days", 7),
         notion_api_key=os.getenv("COUNTERPART_NOTION_API_KEY", notion_raw.get("api_key", "")),
         notion_parent_page_id=notion_raw.get("parent_page_id", ""),
         schedule_interval_hours=raw.get("schedule", {}).get("interval_hours", 6),

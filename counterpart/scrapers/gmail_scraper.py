@@ -37,10 +37,13 @@ class GmailScraper:
         credentials_file: str,
         token_file: str,
         lookback_hours: int = 6,
+        initial_lookback_days: int = 7,
     ):
         self.credentials_file = credentials_file
         self.token_file = token_file
         self.lookback_hours = lookback_hours
+        self.initial_lookback_days = initial_lookback_days
+        self._initial_import_marker = Path(f"{token_file}.initial_import_done")
         self._service = None
 
     def is_configured(self) -> bool:
@@ -64,8 +67,18 @@ class GmailScraper:
             return []
 
         signals = []
-        since_dt = datetime.now(tz=timezone.utc) - timedelta(hours=self.lookback_hours)
+        use_initial_lookback = not self._initial_import_marker.exists()
+        lookback_hours = (
+            self.initial_lookback_days * 24 if use_initial_lookback else self.lookback_hours
+        )
+        since_dt = datetime.now(tz=timezone.utc) - timedelta(hours=lookback_hours)
         after_epoch = int(since_dt.timestamp())
+
+        if use_initial_lookback:
+            logger.info(
+                "Gmail first import: using %d days lookback",
+                self.initial_lookback_days,
+            )
 
         for keyword in keywords:
             query = f'"{keyword}" after:{after_epoch}'
@@ -85,6 +98,9 @@ class GmailScraper:
             if s.url not in seen:
                 seen.add(s.url)
                 unique.append(s)
+
+        if use_initial_lookback:
+            self._mark_initial_import_done()
 
         logger.info("Gmail: %d signals for project %s", len(unique), project_id)
         return unique
@@ -112,6 +128,12 @@ class GmailScraper:
 
         self._service = build("gmail", "v1", credentials=creds)
         return self._service
+
+    def _mark_initial_import_done(self):
+        try:
+            self._initial_import_marker.write_text("done")
+        except Exception:
+            logger.debug("Could not write Gmail initial import marker file")
 
     def _search(self, service, query: str) -> list[dict]:
         result = service.users().messages().list(

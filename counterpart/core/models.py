@@ -71,6 +71,7 @@ class AppConfig:
     github_token: str
     gmail_credentials_file: str
     gmail_token_file: str
+    gmail_initial_lookback_days: int
     notion_api_key: str
     notion_parent_page_id: str
     schedule_interval_hours: int

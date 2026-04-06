@@ -66,10 +66,16 @@ github:
 gmail:
   credentials_file: "gmail_credentials.json"
   token_file: "gmail_token.json"
+  initial_lookback_days: 7   # days to import on first setup; subsequent runs use the schedule interval
 
 notion:
   api_key: "secret_..."
   parent_page_id: "..."                    # Notion page where projects will be created
+
+Notes:
+- The first Gmail run imports the last `initial_lookback_days` worth of emails.
+- Subsequent scheduled runs use `schedule.interval_hours` to search only recent email.
+- To force the initial import again, delete `gmail_token.json.initial_import_done` and rerun.
 
 projects:
   - id: "auth-service"
